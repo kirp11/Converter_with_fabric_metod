@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.pyc
+.idea/
+.pytest_cache/
+dist/
+
+build/
+logs/
+output/
