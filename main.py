@@ -3,4 +3,4 @@ from src.GUI import Window
 
 
 window = Window()
-window.create_window_topdf()
+window.create_main_menu()
