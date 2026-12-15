@@ -1,7 +1,9 @@
 import os
-import tkinter
+import tkinter as tk
 from tkinter import *
+
 from tkinterdnd2 import DND_FILES, TkinterDnD
+from PIL import Image, ImageTk
 
 class Window:
 
@@ -32,22 +34,47 @@ class Window:
     def create_window_topdf(self):
         self.root = TkinterDnD.Tk()
         self.root.title("Конвертация в ПДФ")
-        self.root.geometry("1000x800")
+        self.root.geometry("1100x800")
         self.root.resizable(False, False)
 
         label = Label(self.root, text="Перетащите файлы в окно:")
         label.pack()
-        lb = tkinter.Listbox(self.root, height=40, borderwidth=5, width=150)
-        lb.insert(1, " перетащите файлы сюда ")
+        container = tk.Frame(self.root, bd=1)
+        container.pack(fill="both", expand=True)
+        loaded_images = []
+        cards_list = []
+        COLUMNS = 10
 
         def on_drop(event):
+
             for path in self.root.tk.splitlist(event.data):
-                lb.insert(tkinter.END, path)
+                card = tk.Frame(container, bd=2, relief="ridge", padx=5, pady=5, bg="white")
+                index = len(cards_list)
+                row = index // COLUMNS
+                col = index % COLUMNS
+                card.grid(row=row, column=col, padx=5, pady=5, sticky="nw")
+                cards_list.append(card)
 
-        lb.drop_target_register(DND_FILES)
-        lb.dnd_bind('<<Drop>>', on_drop)
+                try:
+                    img = Image.open(path)
+                    img.thumbnail((80, 80))
+                    photo = ImageTk.PhotoImage(img)
+                    loaded_images.append(photo)
+                    img_label = tk.Label(card, image=photo, bg="white")
+                    img_label.pack()
 
-        lb.pack()
+                except Exception:
+
+                    ext = os.path.splitext(path)[1].upper()
+                    text_label = tk.Label(card, text=ext, width=10, height=4, bg="#eeeeee")
+                    text_label.pack()
+                file_name = os.path.basename(path)
+                name_label = tk.Label(card, text=file_name[:12], bg="white")
+                name_label.pack()
+
+        container.drop_target_register(DND_FILES)
+        container.dnd_bind('<<Drop>>', on_drop)
+
 
 
         btn_topdf = Button(self.root, text="Перевести в PDF", width=50, height=5)
